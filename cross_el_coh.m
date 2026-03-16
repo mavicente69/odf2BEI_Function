@@ -29,12 +29,21 @@ Lmax=max(ind_CL(:,1));
 %% Definicion de matrix B 
 lambda_t=[lambda_t_min:step_d:lambda_t_max];
  % Resolucion Instrumental tipo delta
-  if exist('m_Y_mat.mat', 'file') == 0
- [m_Y_mat,ind_x]=matrix_B_sym_Lattice(Lmax,filename,lambda_t);
- save 'm_Y_mat.mat' m_Y_mat ind_x;
- else
- load('m_Y_mat.mat');    
- end
+file_name_MATRIX = ['m_Y_mat_' filename(1:end-4) '.mat'];
+
+if exist(file_name_MATRIX, 'file') == 2
+    % Si el archivo existe (código 2), lo carga
+    load(file_name_MATRIX);
+    disp(['Archivo cargado: ', file_name_MATRIX]);
+else
+    % Si no existe, ejecuta la rutina
+    [m_Y_mat, ind_x] = matrix_B_sym_Lattice(Lmax, filename, lambda_t);
+    
+    % IMPORTANTE: En el comando save, los nombres de las variables 
+    % deben ir entre comillas.
+    save(file_name_MATRIX, 'm_Y_mat', 'ind_x');
+    disp(['Archivo creado y guardado: ', file_name_MATRIX]);
+end
 
 
  %% Correccion por funcion  de resolucion instrumental
